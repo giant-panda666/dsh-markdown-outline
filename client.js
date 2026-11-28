@@ -1680,7 +1680,14 @@ window.__ModuleLoader__.load({
         try {
           pluginCtx.uiConversation.binding(sessionId).activate(ID)
         } catch (_unavailable) { /* The Session owns the view state. */ }
-        focusSessionViewTab()
+        const activated = focusSessionViewTab()
+        if (!activated) {
+          // A blank Session has no View row yet: fall back to the built-in
+          // preview so the click still opens the document.
+          try {
+            pluginCtx.sidebarRight.openResource(address, { kind: 'text' })
+          } catch (_unavailable) { /* No fallback viewer claims this address. */ }
+        }
         try {
           tab.actions.close()
         } catch (_unavailable) { /* The record may already be gone. */ }
